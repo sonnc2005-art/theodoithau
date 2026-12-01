@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiến độ thầu thiết bị y tế</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--tx:#15202b;--mu:#5f6c7b;--bd:#dde2e8;--ac:#1d4ed8;--ack:#fff;--ok:#157347;--okb:#dff3e8;--wn:#9a5b00;--wnb:#fff0d3;--er:#b42318;--erb:#fde8e6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141a;--card:#18202a;--tx:#e8edf2;--mu:#9aa7b5;--bd:#2a3541;--ac:#6b9bff;--ack:#0b1220;--ok:#5fd394;--okb:#12301f;--wn:#f2b45a;--wnb:#33250c;--er:#ff8a7e;--erb:#3a1814;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141a;--card:#18202a;--tx:#e8edf2;--mu:#9aa7b5;--bd:#2a3541;--ac:#6b9bff;--ack:#0b1220;--ok:#5fd394;--okb:#12301f;--wn:#f2b45a;--wnb:#33250c;--er:#ff8a7e;--erb:#3a1814;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:1280px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+.badge{font-size:13px;font-weight:600;color:var(--ac);border:1.5px solid var(--ac);border-radius:99px;padding:2px 12px;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:7px 14px;font-weight:500}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.p{background:var(--ac);color:var(--ack);border-color:var(--ac)}
+button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+button.sm{padding:3px 10px;font-size:13px}button.dg{color:var(--er)}
+input[type=text],input[type=password],input[type=date],select{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:7px 10px;max-width:100%}
+.msg{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;color:var(--mu)}
+.msg.er{color:var(--er);background:var(--erb)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.card h2{font-size:17px;margin:0;font-weight:600}.sub{color:var(--mu);font-size:13px}
+.pill{font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.pill.ok{background:var(--okb);color:var(--ok)}.pill.wn{background:var(--wnb);color:var(--wn)}.pill.er{background:var(--erb);color:var(--er)}.pill.mu{background:var(--bg);color:var(--mu)}
+.rail{display:flex;align-items:center;margin:16px 2px 8px}
+.rail i{flex:1;height:3px;background:var(--bd)}.rail i.d{background:var(--ok)}
+.rail b{width:14px;height:14px;border-radius:50%;background:var(--bd);flex:none}
+.rail b.d{background:var(--ok)}.rail b.c{background:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 25%,transparent)}
+.now{font-weight:600;margin:0 0 8px}
+ul.st{list-style:none;margin:0;padding:0}
+.st li{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;padding:9px 0;border-top:1px solid var(--bd)}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--bg);color:var(--mu);display:grid;place-items:center;font-size:12px;font-weight:600}
+.st .ok .dot{background:var(--ok);color:var(--ack)}.st .cur .dot{background:var(--ac);color:var(--ack)}
+.st .mine{background:color-mix(in srgb,var(--ac) 7%,transparent)}
+.st li.sep{display:block;font-weight:600;color:var(--ok);border-top:2px solid var(--ok);padding:8px 0 4px}
+.act{grid-column:2;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who{color:var(--mu);font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.row label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu);flex:1;min-width:180px}
+.row input{width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--bd);border-radius:99px;padding:3px 12px;font-size:13.5px;cursor:pointer}
+.chip:has(input:checked){border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.stg{border-top:1px solid var(--bd);padding-top:8px;margin-top:8px;font-weight:500}
+.mem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd);flex-wrap:wrap}
+.card{padding:12px 14px;margin-bottom:12px}.card h2{font-size:16px}
+.hr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.now{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 0;font-weight:600;font-size:14px}
+.tw{overflow-x:auto;margin-top:8px}
+table.tb{width:100%;border-collapse:collapse;table-layout:fixed}
+.tb th,.tb td{border:1px solid var(--bd);padding:6px 8px;vertical-align:top;text-align:left;font-size:13px;overflow-wrap:anywhere}
+.tb th{background:var(--bg);font-weight:600;font-size:12.5px;line-height:1.3}
+.tb th.ok{background:var(--okb);color:var(--ok)}.tb th.cur{background:var(--ac);color:var(--ack)}
+.tb .pw{border-left:2px solid var(--ok)}
+.tb td.mine{background:color-mix(in srgb,var(--ac) 8%,transparent)}
+.tb input[type=date]{width:100%;font-size:12px;padding:3px 4px;margin-bottom:4px}
+.tb button.sm{width:100%}
+button.lk{border:0;background:none;padding:0;color:var(--mu);font-size:11.5px;text-decoration:underline}
+@media (max-width:520px){#app{padding:12px}h1{font-size:18px}}
+.rail{margin:10px 2px 6px}
+.card.urg{border-left:4px solid var(--er)}
+.al h2{font-size:15px;margin:0 0 6px}.card.al.er{border-color:var(--er)}
+.dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--mu)}.dotc.er{background:var(--er)}.dotc.wn{background:var(--wn)}
+.nb{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13.5px}.nb.rs{opacity:.7}
+.rp{margin:6px 0 0 14px;padding-left:10px;border-left:2px solid var(--bd)}
+a.bl{display:inline-block;text-decoration:none;border:1px solid var(--ac);background:var(--ac);color:var(--ack);border-radius:8px;padding:3px 10px;font-size:13px;font-weight:500}
+</style></head>
+<body><div id="app"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const STAGES=["Tiếp nhận mời thầu, tải HSMT","Phân tích HSMT, phân công","Hồ sơ kỹ thuật (catalog, giấy phép lưu hành, ủy quyền hãng)","Hồ sơ năng lực, tài chính, bảo lãnh dự thầu","Lập giá dự thầu","Soát xét và nộp thầu qua mạng","Mở thầu, làm rõ, kết quả","Làm hợp đồng","Bàn giao, nghiệm thu","Thanh toán"];
+const WIN=7;
+const ROLE={manager:"Quản lý",supervisor:"Giám sát",executor:"Người thực hiện",pending:"Chờ duyệt"};
+const app=document.getElementById("app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const fmt=d=>d?d.split("-").reverse().join("/"):"";
+const left=d=>Math.round((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
+let sb,me=null,isMgr=false,tab="board",form=null,loaded=0,err="",note="",armed="",session=null,open=new Set(),authReady=false,mode="in",rt=null;
+let members={},bids=[],reports={},notes=[],tl=null;
+const nm=i=>{const m=members[i];return m?(m.full_name||m.email):"Thành viên"};
+const myRole=()=>isMgr?"manager":(members[me]&&members[me].role)||null;
+const blank=()=>({id:null,title:"",buyer:"",deadline:"",assign:{}});
+
+const CFG=window.APP_CONFIG||{};
+const chk=r=>{if(r.error)throw r.error;return r};
+const MSG={"Invalid login credentials":"Sai email hoặc mật khẩu.","User already registered":"Email này đã được đăng ký."};
+function init(){
+  render(true);
+  if(!window.supabase||!CFG.SUPABASE_URL||CFG.SUPABASE_URL.includes("YOUR-PROJECT")){err="Chưa cấu hình Supabase. Mở config.js và điền SUPABASE_URL, SUPABASE_ANON_KEY (xem README).";return render(true)}
+  sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+  sb.auth.onAuthStateChange((ev,s)=>{
+    const prev=session&&session.user.id;session=s;authReady=true;
+    if(s&&s.user.id!==prev)setTimeout(start,0);
+    else if(!s){reset();render(true)}
+  });
+}
+function reset(){me=null;isMgr=false;members={};bids=[];reports={};notes=[];tl=null;loaded=0;if(rt){sb.removeChannel(rt);rt=null}}
+async function start(){
+  me=session.user.id;loaded=0;err="";render(true);
+  await loadAll(true);
+  if(!rt){let t;const re=()=>{clearTimeout(t);t=setTimeout(()=>loadAll(),300)};
+    rt=sb.channel("rt");["profiles","bids","assignments","reports","notes"].forEach(tb=>rt.on("postgres_changes",{event:"*",schema:"public",table:tb},re));rt.subscribe()}
+}
+async function loadAll(force){
+  try{
+    const q=t=>sb.from(t).select("*");
+    const [p,b,a,r,nn]=await Promise.all([q("profiles"),q("bids"),q("assignments"),q("reports"),sb.from("notes").select("*").order("created_at")]);
+    [p,b,a,r,nn].forEach(chk);notes=nn.data;
+    const z=await sb.from("telegram_links").select("*");tl=(!z.error&&z.data&&z.data[0])||null;
+    members={};p.data.forEach(x=>members[x.id]=x);
+    isMgr=!!(members[me]&&members[me].role==="manager");
+    const as={};a.data.forEach(x=>{const o=as[x.bid_id]||(as[x.bid_id]={}),k="s"+x.stage;(o[k]||(o[k]=[])).push(x.user_id)});
+    bids=b.data.map(x=>({...x,assign:as[x.id]||{}})).sort((m,n)=>(m.deadline||"").localeCompare(n.deadline||""));
+    reports={};r.data.forEach(x=>reports[x.bid_id+"_"+x.stage]={date:x.report_date,by:x.user_id});
+    loaded=3;err="";
+  }catch(x){err="Lỗi tải dữ liệu: "+(x.message||x)}
+  render(force);
+}
+function loginView(){
+  const up=mode==="up";
+  return `<section class="card" style="max-width:380px;margin:30px auto"><h2>${up?"Tạo tài khoản":"Đăng nhập"}</h2><div class="row" style="flex-direction:column;margin-top:12px">${up?`<label>Họ tên<input type="text" id="fn" autocomplete="name"></label>`:""}<label>Email<input type="text" id="em" autocomplete="email" inputmode="email"></label><label>Mật khẩu<input type="password" id="pw" autocomplete="${up?"new-password":"current-password"}"></label></div><div class="row"><button class="p" data-a="auth">${up?"Đăng ký":"Đăng nhập"}</button><button data-a="mode">${up?"Đã có tài khoản?":"Chưa có tài khoản?"}</button></div></section>`;
+}
+function render(force){
+  const a=document.activeElement;
+  if(!force&&a&&a.matches&&a.matches("input,select"))return;
+  const r=myRole(),ok=r&&r!=="pending";
+  let h=`<header><h1>Tiến độ thầu thiết bị y tế</h1>${session?`<div class="hr"><span class="who">${esc(nm(me))}</span>${ok?`<span class="badge">${ROLE[r]}</span>`:""}<button class="sm" data-a="out">Đăng xuất</button></div>`:""}</header>`;
+  if(note)h+=`<p class="msg ${/^Đã/.test(note)?"":"er"}">${esc(note)}</p>`;
+  if(err)h+=`<p class="msg er">${esc(err)}</p>`;
+  else if(!authReady)h+=`<p class="msg">Đang tải…</p>`;
+  else if(!session)h+=loginView();
+  else if(loaded<3)h+=`<p class="msg">Đang tải dữ liệu…</p>`;
+  else if(!ok)h+=`<p class="msg">Tài khoản đã được tạo. Hãy nhờ người quản lý cấp vai trò cho bạn trong mục Nhân sự.</p>`;
+  else{
+    if(isMgr)h+=`<div class="tabs">${[["board","Bảng tiến độ"],["new",form&&form.id?"Sửa dự án":"Tạo dự án thầu"],["staff","Nhân sự"]].map(([k,t])=>`<button data-a="tab" data-k="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div>`;
+    h+=isMgr&&tab==="new"?formView():isMgr&&tab==="staff"?staffView():topPanel(r)+boardView(r)+notifyCard();
+  }
+  app.innerHTML=h;
+}
+let poll=null;
+function watchLink(){clearInterval(poll);const t0=Date.now();poll=setInterval(async()=>{await loadAll();if(!tl||tl.chat_id||Date.now()-t0>9e5)clearInterval(poll)},4000)}
+function notifyCard(){
+  const bot=CFG.TELEGRAM_BOT_USERNAME,linked=tl&&tl.chat_id,fresh=tl&&tl.code&&tl.code_at&&Date.now()-Date.parse(tl.code_at)<9e5;
+  return `<section class="card"><h2>Nhận nhắc việc qua Telegram</h2><p class="sub">Việc gần hạn hoặc quá hạn sẽ được nhắn qua Telegram lúc 8h sáng mỗi ngày.</p><div class="row" style="align-items:center;margin:8px 0 0">${linked?`<span class="pill ok">Telegram: đã liên kết</span><button class="sm" data-a="tunlink">Hủy liên kết</button>`:!bot?`<span class="who">Chưa cấu hình bot Telegram.</span>`:fresh?`<a class="bl" href="https://t.me/${esc(bot)}?start=${esc(tl.code)}" target="_blank" rel="noopener">Mở Telegram và bấm Start</a><span class="who">Mã có hiệu lực 15 phút</span>`:`<button class="sm p" data-a="tlink">Liên kết Telegram</button>`}</div></section>`;
+}
+const urg=d=>d===null?"mu":d<=3?"er":d<=7?"wn":"mu";
+const dlTxt=d=>d===null?"":d<0?`Quá hạn ${-d} ngày`:d===0?"Hết hạn hôm nay":`Còn ${d} ngày`;
+function tasks(uid){
+  const out=[];
+  bids.forEach(b=>{
+    if(b.result==="lost")return;
+    const vis=b.result==="won"?STAGES.length:WIN;
+    for(let i=0;i<vis;i++)if(!reports[b.id+"_"+i]&&((b.assign&&b.assign["s"+i])||[]).includes(uid))out.push({b,i,dl:i<WIN&&b.deadline?left(b.deadline):null});
+  });
+  return out.sort((x,y)=>(x.dl===null?999:x.dl)-(y.dl===null?999:y.dl));
+}
+function topPanel(r){
+  let h="";const mine=tasks(me);
+  if(mine.length)h+=`<section class="card al"><h2>Việc cần làm của bạn (${mine.length})</h2>${mine.map(t=>`<div class="mem"><span><i class="dotc ${urg(t.dl)}"></i><b>${esc(t.b.title)}</b> · Khâu ${t.i+1}: ${esc(STAGES[t.i])} ${t.dl!==null?`<span class="pill ${urg(t.dl)}">${dlTxt(t.dl)}</span>`:""}</span><span><button class="sm p" data-a="quick" data-k="${t.b.id}_${t.i}">Xong hôm nay</button> <button class="sm" data-a="goto" data-k="${t.b.id}">Chi tiết</button></span></div>`).join("")}</section>`;
+  if(isMgr||r==="supervisor"){
+    const al=bids.filter(b=>!b.result&&b.deadline&&left(b.deadline)<=3).map(b=>({b,dl:left(b.deadline),todo:[...Array(WIN).keys()].filter(i=>!reports[b.id+"_"+i])})).filter(x=>x.todo.length).sort((a,c)=>a.dl-c.dl);
+    if(al.length)h+=`<section class="card al er"><h2>Sắp hoặc quá hạn mà chưa xong (${al.length})</h2>${al.map(x=>`<div class="mem"><span><i class="dotc er"></i><b>${esc(x.b.title)}</b> <span class="pill er">${dlTxt(x.dl)}</span><br><span class="who">Chưa xong: ${x.todo.map(i=>`${i+1}. ${esc(STAGES[i])} (${(x.b.assign["s"+i]||[]).map(nm).map(esc).join(", ")||"chưa gán người"})`).join("; ")}</span></span><button class="sm" data-a="goto" data-k="${x.b.id}">Chi tiết</button></div>`).join("")}</section>`;
+    const un=notes.filter(n=>!n.parent_id&&!n.resolved).sort((a,c)=>c.created_at.localeCompare(a.created_at));
+    if(un.length)h+=`<section class="card al"><h2>Ghi chú chờ giải đáp (${un.length})</h2>${un.map(n=>{const b=bids.find(x=>x.id===n.bid_id);return `<div class="mem"><span><b>${esc(b?b.title:"")}</b> · ${n.stage==null?"Chung":"Khâu "+(n.stage+1)} · <span class="who">${esc(nm(n.user_id))}, ${fmt(n.created_at.slice(0,10))}</span><br>${esc(n.body)}</span><button class="sm p" data-a="goto" data-k="${n.bid_id}">Trả lời</button></div>`}).join("")}</section>`;
+  }
+  return h;
+}
+const noteBox=(b,vis)=>{
+  const th=notes.filter(n=>n.bid_id===b.id&&!n.parent_id).reverse(),w=isMgr||myRole()==="executor";
+  return `<div class="nt"><div class="now" style="margin:10px 0 4px">Ghi chú (${th.length})</div>${th.map(n=>`<div class="nb ${n.resolved?"rs":""}"><div class="who">${esc(nm(n.user_id))} · ${fmt(n.created_at.slice(0,10))} · ${n.stage==null?"Chung":"Khâu "+(n.stage+1)} · ${n.resolved?"Đã giải quyết":"Chờ giải đáp"}</div><div>${esc(n.body)}</div>${notes.filter(x=>x.parent_id===n.id).map(x=>`<div class="rp"><span class="who">${esc(nm(x.user_id))} · ${fmt(x.created_at.slice(0,10))}</span><div>${esc(x.body)}</div></div>`).join("")}${w?`<div class="row" style="margin:6px 0 0"><input type="text" data-rt="${n.id}" placeholder="Trả lời…" style="flex:1;min-width:160px"><button class="sm" data-a="reply" data-k="${n.id}">Gửi</button>${isMgr?`<button class="sm" data-a="resolve" data-k="${n.id}">${n.resolved?"Mở lại":"Đã giải quyết"}</button>`:""}${isMgr||n.user_id===me?`<button class="sm dg" data-a="delnote" data-k="${n.id}">Xóa</button>`:""}</div>`:""}</div>`).join("")}${w?`<div class="row" style="margin:8px 0 0"><select data-ns="${b.id}"><option value="">Chung</option>${[...Array(vis).keys()].map(i=>`<option value="${i}">Khâu ${i+1}</option>`).join("")}</select><input type="text" data-nt="${b.id}" placeholder="Điểm cần lưu ý, chưa đạt, cần hỗ trợ…" style="flex:1;min-width:200px"><button class="sm p" data-a="addnote" data-k="${b.id}">Gửi ghi chú</button></div>`:""}</div>`;
+};
+function boardView(r){
+  if(!bids.length)return `<p class="msg">Chưa có dự án thầu nào.${isMgr?" Mở “Tạo dự án thầu” để thêm gói thầu đầu tiên.":""}</p>`;
+  return bids.map(b=>{
+    const vis=b.result==="won"?STAGES.length:WIN,idx=[...Array(vis).keys()];
+    const rep=idx.map(i=>reports[b.id+"_"+i]),n=rep.filter(Boolean).length,cur=rep.findIndex(x=>!x),dl=b.deadline?left(b.deadline):null;
+    let pill=`<span class="pill mu">Chưa có hạn</span>`;
+    if(b.result==="lost")pill=`<span class="pill mu">Không trúng thầu</span>`;
+    else if(b.result==="won")pill=n===vis?`<span class="pill ok">Hoàn tất</span>`:`<span class="pill ok">Trúng thầu</span>`;
+    else if(n===WIN)pill=`<span class="pill wn">Chờ xác nhận kết quả</span>`;
+    else if(dl!==null)pill=dl<0?`<span class="pill er">Quá hạn ${-dl} ngày</span>`:dl===0?`<span class="pill er">Hết hạn hôm nay</span>`:`<span class="pill ${dl<=3?"er":dl<=7?"wn":"mu"}">Còn ${dl} ngày</span>`;
+    const asg=i=>(b.assign&&b.assign["s"+i])||[],pw=i=>i===WIN?" pw":"";
+    const th=idx.map(i=>`<th class="${rep[i]?"ok":i===cur?"cur":""}${pw(i)}">${i+1}. ${esc(STAGES[i])}</th>`).join("");
+    const who=idx.map(i=>{const x=rep[i],as=asg(i);return `<td class="${pw(i)}">${x?`<b>${esc(nm(x.by))}</b>`:as.length?`<span class="who">${as.map(a=>esc(nm(a))).join(", ")}</span>`:`<span class="who">Chưa gán</span>`}</td>`}).join("");
+    const dt=idx.map(i=>{
+      const x=rep[i],k=b.id+"_"+i,mine=asg(i).includes(me);let c;
+      if(x)c=`<span class="pill ok">${fmt(x.date)}</span>${isMgr||x.by===me?`<br><button class="lk" data-a="undo" data-k="${k}">hoàn tác</button>`:""}`;
+      else if(r!=="supervisor"&&(isMgr||mine))c=`<input type="date" value="${today()}" data-d="${k}"><button class="sm p" data-a="done" data-k="${k}">Báo xong</button>`;
+      else c=`<span class="who">–</span>`;
+      return `<td class="${!x&&mine?"mine":""}${pw(i)}">${c}</td>`}).join("");
+    const rail=idx.map(i=>`${i?`<i class="${rep[i-1]?"d":""}"></i>`:""}<b class="${rep[i]?"d":i===cur?"c":""}" title="${esc(STAGES[i])}"></b>`).join("");
+    const todo=idx.filter(i=>!rep[i]&&asg(i).includes(me)).length,op=open.has(b.id);
+    const st=cur>=0?"Đang ở khâu "+(cur+1)+": "+esc(STAGES[cur]):b.result==="lost"?"Đã kết thúc: không trúng thầu":b.result==="won"?"Đã xong tất cả các khâu":"Đã xong hồ sơ dự thầu, chờ quản lý xác nhận kết quả";
+    const res=isMgr&&!b.result&&n===WIN?`<button class="sm p" data-a="won" data-k="${b.id}">Xác nhận trúng thầu</button><button class="sm" data-a="lost" data-k="${b.id}">Không trúng thầu</button>`:"";
+    const mg=isMgr?`<button class="sm" data-a="edit" data-k="${b.id}">Sửa</button>${b.result?`<button class="sm" data-a="reopen" data-k="${b.id}">Hủy xác nhận kết quả</button>`:""}<button class="sm dg" data-a="del" data-k="${b.id}">${armed===b.id?"Bấm lần nữa để xóa":"Xóa"}</button>`:"";
+    return `<section class="card${!b.result&&n<WIN&&dl!==null&&dl<=3?" urg":""}" id="b-${b.id}"><div class="top"><div><h2>${esc(b.title)}</h2><div class="sub">${esc(b.buyer||"")}${b.buyer?" · ":""}Hạn nộp hồ sơ: ${fmt(b.deadline)||"chưa đặt"}</div></div><div class="hr">${pill}${mg}</div></div>
+    <div class="rail">${rail}</div>
+    <div class="now"><span>${st} (${n}/${vis})</span>${todo?`<span class="pill wn">${todo} việc của bạn</span>`:""}${(k=>k?`<span class="pill wn">${k} ghi chú chờ giải đáp</span>`:"")(notes.filter(n=>n.bid_id===b.id&&!n.parent_id&&!n.resolved).length)}${res}<button class="sm" style="margin-left:auto" data-a="tog" data-k="${b.id}" aria-expanded="${op}">${op?"Thu gọn":"Chi tiết"}</button></div>
+    ${op?`<div class="tw"><table class="tb" style="min-width:${vis*108}px"><tr>${th}</tr><tr>${who}</tr><tr>${dt}</tr></table></div>${noteBox(b,vis)}`:""}</section>`;
+  }).join("");
+}
+
+function formView(){
+  const ex=Object.entries(members).filter(([,m])=>m.role==="executor");
+  return `<section class="card"><h2>${form.id?"Sửa dự án thầu":"Dự án thầu mới"}</h2><div class="row" style="margin-top:12px">
+  <label>Tên gói thầu<input type="text" data-f="title" value="${esc(form.title)}" placeholder="VD: Mua sắm máy siêu âm cho bệnh viện A"></label>
+  <label>Bên mời thầu<input type="text" data-f="buyer" value="${esc(form.buyer)}"></label>
+  <label>Ngày hết hạn hồ sơ<input type="date" data-f="deadline" value="${esc(form.deadline)}"></label></div>
+  <p class="sub">Gán người thực hiện cho từng khâu (chọn được nhiều người).${ex.length?"":" Chưa có người thực hiện nào: thêm trong mục Nhân sự."}</p>
+  ${STAGES.map((s,i)=>`${i===WIN?'<p class="sub" style="margin-top:14px">Sau khi quản lý xác nhận trúng thầu:</p>':""}<div class="stg">${i+1}. ${esc(s)}</div><div class="chips">${ex.map(([id])=>`<label class="chip"><input type="checkbox" data-s="s${i}" data-u="${esc(id)}" ${(form.assign["s"+i]||[]).includes(id)?"checked":""}>${esc(nm(id))}</label>`).join("")||'<span class="who">–</span>'}</div>`).join("")}
+  <div class="row"><button class="p" data-a="save">${form.id?"Lưu thay đổi":"Tạo dự án"}</button><button data-a="cancel">Hủy</button></div></section>`;
+}
+
+function staffView(){
+  const list=Object.values(members).sort((a,b)=>(a.role==="pending"?0:1)-(b.role==="pending"?0:1)||nm(a.id).localeCompare(nm(b.id)));
+  return `<section class="card"><h2>Nhân sự</h2><p class="sub">Người mới đăng ký ở trạng thái “Chờ duyệt” cho tới khi bạn cấp vai trò.</p>${list.map(m=>`<div class="mem"><span>${esc(m.full_name||m.email)} <span class="who">${esc(m.email)}</span></span><select data-a="role" data-k="${esc(m.id)}" ${m.id===me?"disabled":""}>${["pending","executor","supervisor","manager"].map(v=>`<option value="${v}" ${m.role===v?"selected":""}>${ROLE[v]}</option>`).join("")}</select></div>`).join("")}</section>`;
+}
+
+app.addEventListener("click",async e=>{
+  const t=e.target.closest("button[data-a]");if(!t)return;
+  const a=t.dataset.a,k=t.dataset.k;note="";
+  try{
+    if(a==="tog"){open.has(k)?open.delete(k):open.add(k);render(true);return}
+    if(a==="mode"){mode=mode==="in"?"up":"in";render(true);return}
+    if(a==="auth"){
+      const em=app.querySelector("#em").value.trim(),pw=app.querySelector("#pw").value;
+      if(mode==="in")chk(await sb.auth.signInWithPassword({email:em,password:pw}));
+      else{const r=chk(await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:(app.querySelector("#fn").value||"").trim()}}}));if(!r.data.session){note="Đã gửi email xác nhận. Hãy bấm liên kết trong email rồi đăng nhập.";mode="in"}}
+    }
+    else if(a==="out")await sb.auth.signOut();
+    else if(a==="tab"){tab=k;if(k==="new"&&!form)form=blank();if(k!=="new"&&form&&form.id)form=null}
+    else if(a==="done"){const d=app.querySelector(`input[data-d="${k}"]`).value||today(),j=k.lastIndexOf("_");chk(await sb.from("reports").insert({bid_id:k.slice(0,j),stage:+k.slice(j+1),report_date:d,user_id:me}));await loadAll()}
+    else if(a==="undo"){const j=k.lastIndexOf("_");chk(await sb.from("reports").delete().eq("bid_id",k.slice(0,j)).eq("stage",+k.slice(j+1)));await loadAll()}
+    else if(a==="edit"){const b=bids.find(x=>x.id===k);form={id:k,title:b.title,buyer:b.buyer||"",deadline:b.deadline||"",assign:JSON.parse(JSON.stringify(b.assign||{}))};tab="new"}
+    else if(a==="del"){if(armed!==k){armed=k;render(true);return}armed="";chk(await sb.from("bids").delete().eq("id",k));await loadAll()}
+    else if(a==="won"||a==="lost"){chk(await sb.from("bids").update({result:a,result_date:today()}).eq("id",k));await loadAll()}
+    else if(a==="reopen"){chk(await sb.from("bids").update({result:null,result_date:null}).eq("id",k));await loadAll()}
+    else if(a==="tlink"){chk(await sb.rpc("create_telegram_code"));await loadAll();watchLink()}
+    else if(a==="tunlink"){chk(await sb.rpc("unlink_telegram"));await loadAll()}
+    else if(a==="quick"){const j=k.lastIndexOf("_");chk(await sb.from("reports").insert({bid_id:k.slice(0,j),stage:+k.slice(j+1),report_date:today(),user_id:me}));await loadAll()}
+    else if(a==="goto"){tab="board";open.add(k);setTimeout(()=>{const el=document.getElementById("b-"+k);if(el)el.scrollIntoView({behavior:"smooth"})},50)}
+    else if(a==="addnote"){
+      const el=app.querySelector(`input[data-nt="${k}"]`),sv=app.querySelector(`select[data-ns="${k}"]`),body=el.value.trim();
+      if(!body){note="Hãy nhập nội dung ghi chú.";render(true);return}
+      chk(await sb.from("notes").insert({bid_id:k,stage:sv.value===""?null:+sv.value,user_id:me,body}));await loadAll();
+    }
+    else if(a==="reply"){
+      const n=notes.find(x=>x.id===k),body=app.querySelector(`input[data-rt="${k}"]`).value.trim();
+      if(!body){note="Hãy nhập nội dung trả lời.";render(true);return}
+      chk(await sb.from("notes").insert({bid_id:n.bid_id,parent_id:k,user_id:me,body}));await loadAll();
+    }
+    else if(a==="resolve"){const n=notes.find(x=>x.id===k);chk(await sb.from("notes").update({resolved:!n.resolved}).eq("id",k));await loadAll()}
+    else if(a==="delnote"){chk(await sb.from("notes").delete().eq("id",k));await loadAll()}
+    else if(a==="cancel"){form=null;tab="board"}
+    else if(a==="save"){
+      if(!form.title.trim()||!form.deadline){note="Hãy nhập tên gói thầu và ngày hết hạn hồ sơ.";render(true);return}
+      const d={title:form.title.trim(),buyer:form.buyer.trim(),deadline:form.deadline};let id=form.id;
+      if(id)chk(await sb.from("bids").update(d).eq("id",id));
+      else id=chk(await sb.from("bids").insert({...d,created_by:me}).select("id").single()).data.id;
+      chk(await sb.from("assignments").delete().eq("bid_id",id));
+      const rows=[];Object.entries(form.assign).forEach(([s,us])=>us.forEach(u=>rows.push({bid_id:id,stage:+s.slice(1),user_id:u})));
+      if(rows.length)chk(await sb.from("assignments").insert(rows));
+      form=null;tab="board";await loadAll();
+    }
+  }catch(x){note=(a==="auth"?"":"Không lưu được: ")+(MSG[x.message]||x.message||x)}
+  render(true);
+});
+app.addEventListener("change",async e=>{
+  const t=e.target;
+  if(t.dataset.s){const s=form.assign[t.dataset.s]||[];form.assign[t.dataset.s]=t.checked?[...new Set([...s,t.dataset.u])]:s.filter(x=>x!==t.dataset.u)}
+  else if(t.dataset.a==="role"){try{chk(await sb.from("profiles").update({role:t.value}).eq("id",t.dataset.k));await loadAll()}catch(x){note="Không lưu được: "+(x.message||x);render(true)}}
+});
+app.addEventListener("input",e=>{const t=e.target;if(t.dataset.f)form[t.dataset.f]=t.value});
+app.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="pw"||e.target.id==="em")){const b=app.querySelector('button[data-a="auth"]');if(b)b.click()}});
+init();
+</script></body></html>
