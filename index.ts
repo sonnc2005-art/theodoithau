@@ -34,14 +34,15 @@ Deno.serve(async (req) => {
     const dl = left(bid.deadline);
     if (dl > THRESH) continue;
     const label = dl < 0 ? `QUÁ HẠN ${-dl} ngày` : dl === 0 ? "hết hạn HÔM NAY" : `còn ${dl} ngày`;
+    const icon = dl < 0 ? "🔴" : "🟡";
     const parts: string[] = [];
     for (let i = 0; i < STAGES.length; i++) {
       if (done.has(`${bid.id}_${i}`)) continue;
       const us = a.data!.filter((x: any) => x.bid_id === bid.id && x.stage === i).map((x: any) => x.user_id as string);
-      for (const u of us) per.set(u, [...(per.get(u) ?? []), `• ${bid.title} (${label}, hạn ${fmt(bid.deadline)}): khâu ${i + 1} - ${STAGES[i]}`]);
+      for (const u of us) per.set(u, [...(per.get(u) ?? []), `${icon} ${bid.title} (${label}, hạn ${fmt(bid.deadline)}): khâu ${i + 1} - ${STAGES[i]}`]);
       parts.push(`${i + 1}. ${STAGES[i]} [${us.map(nm).join(", ") || "chưa gán người"}]`);
     }
-    if (parts.length) mgr.push(`• ${bid.title} (${label}, hạn ${fmt(bid.deadline)}), chưa xong: ${parts.join("; ")}`);
+    if (parts.length) mgr.push(`${icon} ${bid.title} (${label}, hạn ${fmt(bid.deadline)}), chưa xong: ${parts.join("; ")}`);
   }
   const old = n.data!.filter((x: any) => !x.parent_id && !x.resolved && Date.now() - Date.parse(x.created_at) > 864e5).length;
   if (old) mgr.push(`• ${old} ghi chú của người thực hiện đang chờ giải đáp hơn 1 ngày`);
