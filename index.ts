@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     const dl = left(bid.deadline);
     if (dl > THRESH) continue;
     const label = dl < 0 ? `QUÁ HẠN ${-dl} ngày` : dl === 0 ? "hết hạn HÔM NAY" : `còn ${dl} ngày`;
-    const icon = dl < 0 ? "🔴" : "🟡";
+    const icon = dl < 0 ? "⚫" : "🔴";
     const parts: string[] = [];
     for (let i = 0; i < STAGES.length; i++) {
       if (done.has(`${bid.id}_${i}`)) continue;

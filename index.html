@@ -64,7 +64,7 @@ table.tb{width:100%;border-collapse:collapse;table-layout:fixed}
 button.lk{border:0;background:none;padding:0;color:var(--mu);font-size:11.5px;text-decoration:underline}
 @media (max-width:520px){#app{padding:12px}h1{font-size:18px}}
 .rail{margin:10px 2px 6px}
-.card.urg{border-left:4px solid var(--er)}
+.card.urg{border-left:4px solid var(--tx)}
 .al h2{font-size:15px;margin:0 0 6px}.card.al.er{border-color:var(--er)}
 .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--mu)}.dotc.er{background:var(--er)}.dotc.wn{background:var(--wn)}
 .nb{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13.5px}.nb.rs{opacity:.7}
@@ -73,11 +73,14 @@ a.bl{display:inline-block;text-decoration:none;border:1px solid var(--ac);backgr
 .pt{width:100%;border-collapse:collapse;font-size:13px}
 .pt th{background:var(--bg);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
 .pt td{padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:middle}
-.pt tr.wn td{background:var(--wnb)}.pt tr.er td{background:var(--erb)}
+.pt tr.nr td{background:var(--erb);color:var(--er);font-weight:700}
+.pt tr.ov td{background:#000;color:#fff;font-weight:700}
+.pt tr.ov .who{color:#ccc}.pt button:not(.p){color:var(--tx)}
+.pill.nr{background:var(--erb);color:var(--er);font-weight:700}.pill.ov{background:#000;color:#fff;font-weight:700}
 .pt tr.first td{border-top:2px solid var(--bd)}
 .pt td.ac{white-space:nowrap;text-align:right}
 .pt .pill{background:transparent;border:1px solid currentColor}
-.card.nr{border-left:4px solid var(--wn)}
+.card.nr{border-left:4px solid var(--er)}
 </style></head>
 <body><div id="app"></div>
 <script src="config.js"></script>
@@ -160,7 +163,7 @@ function notifyCard(){
   return `<section class="card"><h2>Nhận nhắc việc qua Telegram</h2><p class="sub">Việc gần hạn hoặc quá hạn sẽ được nhắn qua Telegram lúc 8h sáng mỗi ngày.</p><div class="row" style="align-items:center;margin:8px 0 0">${linked?`<span class="pill ok">Telegram: đã liên kết</span><button class="sm" data-a="tunlink">Hủy liên kết</button>`:!bot?`<span class="who">Chưa cấu hình bot Telegram.</span>`:fresh?`<a class="bl" href="https://t.me/${esc(bot)}?start=${esc(tl.code)}" target="_blank" rel="noopener">Mở Telegram và bấm Start</a><span class="who">Mã có hiệu lực 15 phút</span>`:`<button class="sm p" data-a="tlink">Liên kết Telegram</button>`}</div></section>`;
 }
 const NEAR=3;
-const urg=d=>d===null?"mu":d<0?"er":d<=NEAR?"wn":"mu";
+const urg=d=>d===null?"mu":d<0?"ov":d<=NEAR?"nr":"mu";
 const dlTxt=d=>d===null?"":d<0?`Quá hạn ${-d} ngày`:d===0?"Hết hạn hôm nay":`Còn ${d} ngày`;
 function tasks(uid){
   const out=[];
@@ -171,19 +174,19 @@ function tasks(uid){
   });
   return out.sort((x,y)=>(x.dl===null?999:x.dl)-(y.dl===null?999:y.dl));
 }
-const rc=d=>d===null?"":d<0?"er":d<=NEAR?"wn":"";
-const LEG="Vàng: còn ≤"+NEAR+" ngày · Đỏ: quá hạn";
+const rc=d=>d===null?"":d<0?"ov":d<=NEAR?"nr":"";
+const LEG="Đỏ: còn ≤"+NEAR+" ngày · Đen: quá hạn";
 const tbl=(title,head,rows,hint)=>`<section class="card al"><h2>${title}${hint?` <span class="who" style="font-weight:400">${hint}</span>`:""}</h2><div class="tw"><table class="pt"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
 function topPanel(r){
   let h="";const mine=tasks(me);
-  if(mine.length)h+=tbl(`Việc cần làm của bạn (${mine.length})`,["Gói thầu","Khâu","Hạn nộp","Tình trạng",""],mine.map(t=>`<tr class="${rc(t.dl)}"><td><b>${esc(t.b.title)}</b></td><td>${t.i+1}. ${esc(STAGES[t.i])}</td><td>${t.dl!==null?fmt(t.b.deadline):"–"}</td><td>${t.dl!==null?`<span class="pill ${urg(t.dl)}">${dlTxt(t.dl)}</span>`:"–"}</td><td class="ac"><button class="sm p" data-a="quick" data-k="${t.b.id}_${t.i}">Xong hôm nay</button> <button class="sm" data-a="goto" data-k="${t.b.id}">Chi tiết</button></td></tr>`).join(""),LEG);
+  if(mine.length)h+=tbl(`Việc cần làm của bạn (${mine.length})`,["Gói thầu","Bên mời thầu","Khâu","Hạn nộp","Tình trạng",""],mine.map(t=>`<tr class="${rc(t.dl)}"><td><b>${esc(t.b.title)}</b></td><td>${esc(t.b.buyer||"")}</td><td>${t.i+1}. ${esc(STAGES[t.i])}</td><td>${t.dl!==null?fmt(t.b.deadline):"–"}</td><td>${t.dl!==null?`<span class="pill ${urg(t.dl)}">${dlTxt(t.dl)}</span>`:"–"}</td><td class="ac"><button class="sm p" data-a="quick" data-k="${t.b.id}_${t.i}">Xong hôm nay</button> <button class="sm" data-a="goto" data-k="${t.b.id}">Chi tiết</button></td></tr>`).join(""),LEG);
   if(isMgr||r==="supervisor"){
     const al=bids.filter(b=>!b.result&&b.deadline&&left(b.deadline)<=NEAR).map(b=>({b,dl:left(b.deadline),todo:[...Array(WIN).keys()].filter(i=>!reports[b.id+"_"+i])})).filter(x=>x.todo.length).sort((a,c)=>a.dl-c.dl);
-    if(al.length)h+=tbl(`Cảnh báo tiến độ (${al.length} gói)`,["Gói thầu","Hạn nộp","Tình trạng","Khâu chưa xong","Người phụ trách",""],al.map(x=>x.todo.map((i,k)=>{
+    if(al.length)h+=tbl(`Cảnh báo tiến độ (${al.length} gói)`,["Gói thầu","Bên mời thầu","Hạn nộp","Tình trạng","Khâu chưa xong","Người phụ trách",""],al.map(x=>x.todo.map((i,k)=>{
       const who=(x.b.assign["s"+i]||[]).map(u=>esc(nm(u))).join(", ")||'<span class="who">chưa gán người</span>',n=x.todo.length;
-      return `<tr class="${rc(x.dl)}${k===0?" first":""}">${k===0?`<td rowspan="${n}"><b>${esc(x.b.title)}</b></td><td rowspan="${n}">${fmt(x.b.deadline)}</td><td rowspan="${n}"><span class="pill ${urg(x.dl)}">${dlTxt(x.dl)}</span></td>`:""}<td>${i+1}. ${esc(STAGES[i])}</td><td>${who}</td>${k===0?`<td class="ac" rowspan="${n}"><button class="sm" data-a="goto" data-k="${x.b.id}">Chi tiết</button></td>`:""}</tr>`}).join("")).join(""),LEG);
+      return `<tr class="${rc(x.dl)}${k===0?" first":""}">${k===0?`<td rowspan="${n}"><b>${esc(x.b.title)}</b></td><td rowspan="${n}">${esc(x.b.buyer||"")}</td><td rowspan="${n}">${fmt(x.b.deadline)}</td><td rowspan="${n}"><span class="pill ${urg(x.dl)}">${dlTxt(x.dl)}</span></td>`:""}<td>${i+1}. ${esc(STAGES[i])}</td><td>${who}</td>${k===0?`<td class="ac" rowspan="${n}"><button class="sm" data-a="goto" data-k="${x.b.id}">Chi tiết</button></td>`:""}</tr>`}).join("")).join(""),LEG);
     const un=notes.filter(n=>!n.parent_id&&!n.resolved).sort((a,c)=>c.created_at.localeCompare(a.created_at));
-    if(un.length)h+=tbl(`Ghi chú chờ giải đáp (${un.length})`,["Gói thầu","Khâu","Người ghi","Ngày","Nội dung",""],un.map(n=>{const b=bids.find(x=>x.id===n.bid_id);return `<tr><td><b>${esc(b?b.title:"")}</b></td><td>${n.stage==null?"Chung":n.stage+1}</td><td>${esc(nm(n.user_id))}</td><td>${fmt(n.created_at.slice(0,10))}</td><td>${esc(n.body)}</td><td class="ac"><button class="sm p" data-a="goto" data-k="${n.bid_id}">Trả lời</button></td></tr>`}).join(""));
+    if(un.length)h+=tbl(`Ghi chú chờ giải đáp (${un.length})`,["Gói thầu","Bên mời thầu","Khâu","Người ghi","Ngày","Nội dung",""],un.map(n=>{const b=bids.find(x=>x.id===n.bid_id);return `<tr><td><b>${esc(b?b.title:"")}</b></td><td>${esc(b&&b.buyer||"")}</td><td>${n.stage==null?"Chung":n.stage+1}</td><td>${esc(nm(n.user_id))}</td><td>${fmt(n.created_at.slice(0,10))}</td><td>${esc(n.body)}</td><td class="ac"><button class="sm p" data-a="goto" data-k="${n.bid_id}">Trả lời</button></td></tr>`}).join(""));
   }
   return h;
 }
@@ -200,7 +203,7 @@ function boardView(r){
     if(b.result==="lost")pill=`<span class="pill mu">Không trúng thầu</span>`;
     else if(b.result==="won")pill=n===vis?`<span class="pill ok">Hoàn tất</span>`:`<span class="pill ok">Trúng thầu</span>`;
     else if(n===WIN)pill=`<span class="pill wn">Chờ xác nhận kết quả</span>`;
-    else if(dl!==null)pill=dl<0?`<span class="pill er">Quá hạn ${-dl} ngày</span>`:dl===0?`<span class="pill wn">Hết hạn hôm nay</span>`:`<span class="pill ${dl<=NEAR?"wn":"mu"}">Còn ${dl} ngày</span>`;
+    else if(dl!==null)pill=dl<0?`<span class="pill ov">Quá hạn ${-dl} ngày</span>`:dl===0?`<span class="pill nr">Hết hạn hôm nay</span>`:`<span class="pill ${dl<=NEAR?"nr":"mu"}">Còn ${dl} ngày</span>`;
     const asg=i=>(b.assign&&b.assign["s"+i])||[],pw=i=>i===WIN?" pw":"";
     const th=idx.map(i=>`<th class="${rep[i]?"ok":i===cur?"cur":""}${pw(i)}">${i+1}. ${esc(STAGES[i])}</th>`).join("");
     const who=idx.map(i=>{const x=rep[i],as=asg(i);return `<td class="${pw(i)}">${x?`<b>${esc(nm(x.by))}</b>`:as.length?`<span class="who">${as.map(a=>esc(nm(a))).join(", ")}</span>`:`<span class="who">Chưa gán</span>`}</td>`}).join("");
