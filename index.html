@@ -179,7 +179,13 @@ const LEG="Đỏ: còn ≤"+NEAR+" ngày · Đen: quá hạn";
 const tbl=(title,head,rows,hint)=>`<section class="card al"><h2>${title}${hint?` <span class="who" style="font-weight:400">${hint}</span>`:""}</h2><div class="tw"><table class="pt"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
 function topPanel(r){
   let h="";const mine=tasks(me);
-  if(mine.length)h+=tbl(`Việc cần làm của bạn (${mine.length})`,["Gói thầu","Bên mời thầu","Khâu","Hạn nộp","Tình trạng",""],mine.map(t=>`<tr class="${rc(t.dl)}"><td><b>${esc(t.b.title)}</b></td><td>${esc(t.b.buyer||"")}</td><td>${t.i+1}. ${esc(STAGES[t.i])}</td><td>${t.dl!==null?fmt(t.b.deadline):"–"}</td><td>${t.dl!==null?`<span class="pill ${urg(t.dl)}">${dlTxt(t.dl)}</span>`:"–"}</td><td class="ac"><button class="sm p" data-a="quick" data-k="${t.b.id}_${t.i}">Xong hôm nay</button> <button class="sm" data-a="goto" data-k="${t.b.id}">Chi tiết</button></td></tr>`).join(""),LEG);
+  if(mine.length){
+    const groups=[];mine.forEach(t=>{const g=groups.find(x=>x[0].b.id===t.b.id);if(g)g.push(t);else groups.push([t])});
+    const dc=t=>t.dl!==null?fmt(t.b.deadline):"–",sc=t=>t.dl!==null?`<span class="pill ${urg(t.dl)}">${dlTxt(t.dl)}</span>`:"–";
+    h+=tbl(`Việc cần làm của bạn (${mine.length})`,["Gói thầu","Bên mời thầu","Khâu","Hạn nộp","Tình trạng",""],groups.map(g=>{
+      const n=g.length,same=g.every(t=>t.dl===g[0].dl);
+      return g.map((t,k)=>`<tr class="${rc(t.dl)}${k===0?" first":""}">${k===0?`<td rowspan="${n}"><b>${esc(t.b.title)}</b></td><td rowspan="${n}">${esc(t.b.buyer||"")}</td>`:""}<td>${t.i+1}. ${esc(STAGES[t.i])}</td>${same?(k===0?`<td rowspan="${n}">${dc(t)}</td><td rowspan="${n}">${sc(t)}</td>`:""):`<td>${dc(t)}</td><td>${sc(t)}</td>`}<td class="ac"><button class="sm p" data-a="quick" data-k="${t.b.id}_${t.i}">Xong hôm nay</button> <button class="sm" data-a="goto" data-k="${t.b.id}">Chi tiết</button></td></tr>`).join("")}).join(""),LEG);
+  }
   if(isMgr||r==="supervisor"){
     const al=bids.filter(b=>!b.result&&b.deadline&&left(b.deadline)<=NEAR).map(b=>({b,dl:left(b.deadline),todo:[...Array(WIN).keys()].filter(i=>!reports[b.id+"_"+i])})).filter(x=>x.todo.length).sort((a,c)=>a.dl-c.dl);
     if(al.length)h+=tbl(`Cảnh báo tiến độ (${al.length} gói)`,["Gói thầu","Bên mời thầu","Hạn nộp","Tình trạng","Khâu chưa xong","Người phụ trách",""],al.map(x=>x.todo.map((i,k)=>{
