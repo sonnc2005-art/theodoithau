@@ -25,7 +25,9 @@ Deno.serve(async (req) => {
   for (const x of [p, b, a, r, n]) if (x.error) return new Response(x.error.message, { status: 500 });
   const prof = new Map<string, any>(p.data!.map((x: any) => [x.id, x] as [string, any]));
   const chat = new Map<string, string>((z.data ?? []).filter((x: any) => x.chat_id).map((x: any) => [x.user_id, x.chat_id] as [string, string]));
-  const done = new Set(r.data!.map((x: any) => `${x.bid_id}_${x.stage}`));
+  const key = (x: any) => `${x.bid_id}_${x.stage}`;
+  const done = new Set(r.data!.filter((x: any) => x.approved_at).map(key)); // chỉ tính khâu đã được duyệt
+  const pend = new Set(r.data!.filter((x: any) => !x.approved_at).map(key)); // đã báo, chờ quản lý duyệt
   const nm = (id: string) => prof.get(id)?.full_name || prof.get(id)?.email || "?";
   const per = new Map<string, string[]>(), mgr: string[] = [];
 
@@ -38,6 +40,7 @@ Deno.serve(async (req) => {
     const parts: string[] = [];
     for (let i = 0; i < STAGES.length; i++) {
       if (done.has(`${bid.id}_${i}`)) continue;
+      if (pend.has(`${bid.id}_${i}`)) { parts.push(`${i + 1}. ${STAGES[i]} [chờ quản lý duyệt]`); continue; }
       const us = a.data!.filter((x: any) => x.bid_id === bid.id && x.stage === i).map((x: any) => x.user_id as string);
       for (const u of us) per.set(u, [...(per.get(u) ?? []), `${icon} ${bid.title} (${label}, hạn ${fmt(bid.deadline)}): khâu ${i + 1} - ${STAGES[i]}`]);
       parts.push(`${i + 1}. ${STAGES[i]} [${us.map(nm).join(", ") || "chưa gán người"}]`);
@@ -46,6 +49,7 @@ Deno.serve(async (req) => {
   }
   const old = n.data!.filter((x: any) => !x.parent_id && !x.resolved && Date.now() - Date.parse(x.created_at) > 864e5).length;
   if (old) mgr.push(`• ${old} ghi chú của người thực hiện đang chờ giải đáp hơn 1 ngày`);
+  if (pend.size) mgr.push(`• ${pend.size} khâu đã báo hoàn thành, đang chờ quản lý duyệt`);
 
   const jobs: { to: any; title: string; lines: string[] }[] = [];
   per.forEach((lines, uid) => { const u = prof.get(uid); if (u && u.role !== "pending") jobs.push({ to: u, title: "Nhắc việc thầu: việc cần làm gấp", lines }); });
