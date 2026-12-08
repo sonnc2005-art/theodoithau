@@ -47,8 +47,10 @@ Deno.serve(async (req) => {
     }
     if (parts.length) mgr.push(`${icon} ${bid.title} (${label}, hạn ${fmt(bid.deadline)}), chưa xong: ${parts.join("; ")}`);
   }
-  const old = n.data!.filter((x: any) => !x.parent_id && !x.resolved && Date.now() - Date.parse(x.created_at) > 864e5).length;
-  if (old) mgr.push(`• ${old} ghi chú của người thực hiện đang chờ giải đáp hơn 1 ngày`);
+  const last = new Map<string, any>();
+  n.data!.forEach((x: any) => { const c = last.get(x.bid_id); if (!c || x.created_at > c.created_at) last.set(x.bid_id, x); });
+  const old = [...last.values()].filter((x: any) => prof.get(x.user_id)?.role !== "manager" && Date.now() - Date.parse(x.created_at) > 864e5).length;
+  if (old) mgr.push(`• ${old} cuộc hỏi đáp đang chờ quản lý trả lời hơn 1 ngày`);
   if (pend.size) mgr.push(`• ${pend.size} khâu đã báo hoàn thành, đang chờ quản lý duyệt`);
 
   const jobs: { to: any; title: string; lines: string[] }[] = [];
