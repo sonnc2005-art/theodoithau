@@ -88,6 +88,9 @@ a.bl{display:inline-block;text-decoration:none;border:1px solid var(--ac);backgr
 .cr{display:flex}.cr.me{justify-content:flex-end}
 .bub{max-width:82%;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px 10px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .cr.me .bub{background:color-mix(in srgb,var(--ac) 14%,var(--card))}.bub.mg{border-color:var(--ac)}
+.chip.pr:has(input:checked){border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent);font-weight:600}
+.chip.su:has(input:checked){border-color:var(--wn);background:var(--wnb);color:var(--wn);font-weight:600}
+.hl{color:var(--wn);font-size:13px}
 </style></head>
 <body><div id="app"></div>
 <script src="config.js"></script>
@@ -105,7 +108,7 @@ let sb,me=null,isMgr=false,tab="board",form=null,loaded=0,err="",note="",armed="
 let members={},bids=[],reports={},notes=[],tl=null;
 const nm=i=>{const m=members[i];return m?(m.full_name||m.email):"Thành viên"};
 const myRole=()=>isMgr?"manager":(members[me]&&members[me].role)||null;
-const blank=()=>({id:null,title:"",buyer:"",deadline:"",assign:{},sup:[]});
+const blank=()=>({id:null,title:"",buyer:"",deadline:"",assign:{},due:{}});
 
 const CFG=window.APP_CONFIG||{};
 const chk=r=>{if(r.error)throw r.error;return r};
@@ -136,9 +139,8 @@ async function loadAll(force){
     const z=await sb.from("telegram_links").select("*");tl=(!z.error&&z.data&&z.data[0])||null;
     members={};p.data.forEach(x=>members[x.id]=x);
     isMgr=!!(members[me]&&members[me].role==="manager");
-    const as={};a.data.forEach(x=>{const o=as[x.bid_id]||(as[x.bid_id]={}),k="s"+x.stage;(o[k]||(o[k]=[])).push(x.user_id)});
-    const sq=await sb.from("bid_supporters").select("*"),supp={};(sq.data||[]).forEach(x=>(supp[x.bid_id]=supp[x.bid_id]||[]).push(x.user_id));
-    bids=b.data.map(x=>({...x,assign:as[x.id]||{},sup:supp[x.id]||[]})).sort((m,n)=>(m.deadline||"").localeCompare(n.deadline||""));
+    const as={},hs={};a.data.forEach(x=>{const m=x.kind==="support"?hs:as,o=m[x.bid_id]||(m[x.bid_id]={}),k="s"+x.stage;(o[k]||(o[k]=[])).push(x.user_id)});
+    bids=b.data.map(x=>({...x,assign:as[x.id]||{},help:hs[x.id]||{}})).sort((m,n)=>(m.deadline||"").localeCompare(n.deadline||""));
     reports={};r.data.forEach(x=>reports[x.bid_id+"_"+x.stage]={date:x.report_date,by:x.user_id,ok:!!x.approved_at});
     loaded=3;err="";
   }catch(x){err="Lỗi tải dữ liệu: "+(x.message||x)}
@@ -146,7 +148,7 @@ async function loadAll(force){
 }
 function loginView(){
   const up=mode==="up";
-  return `<section class="card" style="max-width:380px;margin:30px auto"><h2>${up?"Tạo tài khoản":"Đăng nhập"}</h2><div class="row" style="flex-direction:column;margin-top:12px">${up?`<label>Họ tên<input type="text" id="fn" autocomplete="name"></label>`:""}<label>${up?"Email":"Tên hoặc email"}<input type="text" id="em" autocomplete="${up?"email":"username"}"${up?' inputmode="email"':""}></label><label>Mật khẩu<input type="password" id="pw" autocomplete="${up?"new-password":"current-password"}"></label></div><div class="row"><button class="p" data-a="auth">${up?"Đăng ký":"Đăng nhập"}</button><button data-a="mode">${up?"Đã có tài khoản?":"Chưa có tài khoản?"}</button></div></section>`;
+  return `<section class="card" style="max-width:380px;margin:30px auto"><h2>${up?"Tạo tài khoản":"Đăng nhập"}</h2><div class="row" style="flex-direction:column;margin-top:12px"><label>Tên<input type="text" id="fn" autocomplete="name"></label><label>Email<input type="text" id="em" autocomplete="email" inputmode="email"></label><label>Mật khẩu<input type="password" id="pw" autocomplete="${up?"new-password":"current-password"}"></label></div>${up?"":'<p class="sub">Nhập tên hoặc email (hoặc cả hai) cùng mật khẩu.</p>'}<div class="row"><button class="p" data-a="auth">${up?"Đăng ký":"Đăng nhập"}</button><button data-a="mode">${up?"Đã có tài khoản?":"Chưa có tài khoản?"}</button></div></section>`;
 }
 function render(force){
   const a=document.activeElement;
@@ -160,8 +162,8 @@ function render(force){
   else if(loaded<3)h+=`<p class="msg">Đang tải dữ liệu…</p>`;
   else if(!ok)h+=`<p class="msg">Tài khoản đã được tạo. Hãy nhờ người quản lý cấp vai trò cho bạn trong mục Nhân sự.</p>`;
   else{
-    if(isMgr)h+=`<div class="tabs">${[["board","Bảng tiến độ"],["new",form&&form.id?"Sửa dự án":"Tạo dự án thầu"],["staff","Nhân sự"]].map(([k,t])=>`<button data-a="tab" data-k="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div>`;
-    h+=isMgr&&tab==="new"?formView():isMgr&&tab==="staff"?staffView():topPanel(r)+boardView(r)+notifyCard();
+    h+=`<div class="tabs">${[["board","Bảng tiến độ"],["chat","Hỏi đáp"],...(isMgr?[["new",form&&form.id?"Sửa dự án":"Tạo dự án thầu"],["staff","Nhân sự"]]:[])].map(([k,t])=>`<button data-a="tab" data-k="${k}" class="${tab===k?"on":""}">${t}</button>`).join("")}</div>`;
+    h+=tab==="chat"?chatView():isMgr&&tab==="new"?formView():isMgr&&tab==="staff"?staffView():topPanel(r)+boardView(r)+notifyCard();
   }
   app.innerHTML=h;chatTail();
 }
@@ -174,12 +176,12 @@ function notifyCard(){
 const NEAR=3;
 const urg=d=>d===null?"mu":d<0?"ov":d<=NEAR?"nr":"mu";
 const dlTxt=d=>d===null?"":d<0?`Quá hạn ${-d} ngày`:d===0?"Hết hạn hôm nay":`Còn ${d} ngày`;
-function tasks(uid){
+function tasks(uid,help){
   const out=[];
   bids.forEach(b=>{
     if(b.result==="lost")return;
     const vis=b.result==="won"?STAGES.length:WIN;
-    for(let i=0;i<vis;i++)if(!reports[b.id+"_"+i]&&((b.assign&&b.assign["s"+i])||[]).includes(uid))out.push({b,i,dl:i<WIN&&b.deadline?left(b.deadline):null});
+    for(let i=0;i<vis;i++)if(!reports[b.id+"_"+i]&&(((help?b.help:b.assign)||{})["s"+i]||[]).includes(uid)){const du=i<WIN?b.deadline:(b.stage_due||{})[i];out.push({b,i,due:du||null,dl:du?left(du):null})}
   });
   return out.sort((x,y)=>(x.dl===null?999:x.dl)-(y.dl===null?999:y.dl));
 }
@@ -188,37 +190,46 @@ const LEG="Đỏ: còn ≤"+NEAR+" ngày · Đen: quá hạn";
 const tbl=(title,head,rows,hint)=>`<section class="card al"><h2>${title}${hint?` <span class="who" style="font-weight:400">${hint}</span>`:""}</h2><div class="tw"><table class="pt"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
 function topPanel(r){
   let h="";const mine=tasks(me);
-  if(mine.length){
-    const groups=[];mine.forEach(t=>{const g=groups.find(x=>x[0].b.id===t.b.id);if(g)g.push(t);else groups.push([t])});
-    const dc=t=>t.dl!==null?fmt(t.b.deadline):"–",sc=t=>t.dl!==null?`<span class="pill ${urg(t.dl)}">${dlTxt(t.dl)}</span>`:"–";
-    h+=tbl(`Việc cần làm của bạn (${mine.length})`,["Gói thầu","Bên mời thầu","Khâu","Hạn nộp","Tình trạng",""],groups.map(g=>{
+  const tt=(title,list,act)=>{
+    const groups=[];list.forEach(t=>{const g=groups.find(x=>x[0].b.id===t.b.id);if(g)g.push(t);else groups.push([t])});
+    const dc=t=>t.due?fmt(t.due):"–",sc=t=>t.dl!==null?`<span class="pill ${urg(t.dl)}">${dlTxt(t.dl)}</span>`:"–";
+    return tbl(`${title} (${list.length})`,["Gói thầu","Bên mời thầu","Khâu","Hạn nộp","Tình trạng",""],groups.map(g=>{
       const n=g.length,same=g.every(t=>t.dl===g[0].dl);
-      return g.map((t,k)=>`<tr class="${rc(t.dl)}${k===0?" first":""}">${k===0?`<td rowspan="${n}"><b>${esc(t.b.title)}</b></td><td rowspan="${n}">${esc(t.b.buyer||"")}</td>`:""}<td>${t.i+1}. ${esc(STAGES[t.i])}</td>${same?(k===0?`<td rowspan="${n}">${dc(t)}</td><td rowspan="${n}">${sc(t)}</td>`:""):`<td>${dc(t)}</td><td>${sc(t)}</td>`}<td class="ac"><button class="sm p" data-a="quick" data-k="${t.b.id}_${t.i}">Xong hôm nay</button> <button class="sm" data-a="goto" data-k="${t.b.id}">Chi tiết</button></td></tr>`).join("")}).join(""),LEG);
-  }
+      return g.map((t,k)=>`<tr class="${rc(t.dl)}${k===0?" first":""}">${k===0?`<td rowspan="${n}"><b>${esc(t.b.title)}</b></td><td rowspan="${n}">${esc(t.b.buyer||"")}</td>`:""}<td>${t.i+1}. ${esc(STAGES[t.i])}</td>${same?(k===0?`<td rowspan="${n}">${dc(t)}</td><td rowspan="${n}">${sc(t)}</td>`:""):`<td>${dc(t)}</td><td>${sc(t)}</td>`}<td class="ac">${act?`<button class="sm p" data-a="quick" data-k="${t.b.id}_${t.i}">Xong hôm nay</button> `:""}<button class="sm" data-a="goto" data-k="${t.b.id}">Chi tiết</button></td></tr>`).join("")}).join(""),LEG);
+  };
+  if(mine.length)h+=tt("Việc cần làm của bạn",mine,true);
+  const hlp=tasks(me,true);
+  if(hlp.length)h+=tt("Việc bạn hỗ trợ",hlp,false);
   if(isMgr){
     const pend=Object.entries(reports).filter(([,x])=>!x.ok).map(([k,x])=>({k,x,b:bids.find(y=>y.id===k.slice(0,k.lastIndexOf("_"))),i:+k.slice(k.lastIndexOf("_")+1)})).filter(t=>t.b).sort((a,c)=>a.x.date.localeCompare(c.x.date));
     if(pend.length)h+=tbl(`Chờ bạn duyệt (${pend.length})`,["Gói thầu","Bên mời thầu","Khâu","Người báo","Ngày hoàn thành",""],pend.map(t=>`<tr><td><b>${esc(t.b.title)}</b></td><td>${esc(t.b.buyer||"")}</td><td>${t.i+1}. ${esc(STAGES[t.i])}</td><td>${esc(nm(t.x.by))}</td><td>${fmt(t.x.date)}</td><td class="ac"><button class="sm p" data-a="approve" data-k="${t.k}">Duyệt</button> <button class="sm" data-a="reject" data-k="${t.k}">Trả lại</button> <button class="sm" data-a="goto" data-k="${t.b.id}">Chi tiết</button></td></tr>`).join(""));
   }
   if(isMgr){
-    const al=bids.filter(b=>!b.result&&b.deadline&&left(b.deadline)<=NEAR).map(b=>({b,dl:left(b.deadline),todo:[...Array(WIN).keys()].filter(i=>!(reports[b.id+"_"+i]||{}).ok)})).filter(x=>x.todo.length).sort((a,c)=>a.dl-c.dl);
-    if(al.length)h+=tbl(`Cảnh báo tiến độ (${al.length} gói)`,["Gói thầu","Bên mời thầu","Hạn nộp","Tình trạng","Khâu chưa xong","Người phụ trách",""],al.map(x=>x.todo.map((i,k)=>{
+    const al=[];bids.forEach(b=>{
+      if(!b.result&&b.deadline&&left(b.deadline)<=NEAR){const todo=[...Array(WIN).keys()].filter(i=>!(reports[b.id+"_"+i]||{}).ok);if(todo.length)al.push({b,dl:left(b.deadline),due:b.deadline,todo})}
+      if(b.result==="won")for(let i=WIN;i<STAGES.length;i++){const d=(b.stage_due||{})[i];if(d&&!(reports[b.id+"_"+i]||{}).ok&&left(d)<=NEAR)al.push({b,dl:left(d),due:d,todo:[i]})}
+    });al.sort((a,c)=>a.dl-c.dl);
+    if(al.length)h+=tbl(`Cảnh báo tiến độ (${al.length})`,["Gói thầu","Bên mời thầu","Hạn nộp","Tình trạng","Khâu chưa xong","Người phụ trách",""],al.map(x=>x.todo.map((i,k)=>{
       const pd=reports[x.b.id+"_"+i],who=pd?"Chờ duyệt (báo bởi "+esc(nm(pd.by))+")":(x.b.assign["s"+i]||[]).map(u=>esc(nm(u))).join(", ")||'<span class="who">chưa gán người</span>',n=x.todo.length;
-      return `<tr class="${rc(x.dl)}${k===0?" first":""}">${k===0?`<td rowspan="${n}"><b>${esc(x.b.title)}</b></td><td rowspan="${n}">${esc(x.b.buyer||"")}</td><td rowspan="${n}">${fmt(x.b.deadline)}</td><td rowspan="${n}"><span class="pill ${urg(x.dl)}">${dlTxt(x.dl)}</span></td>`:""}<td>${i+1}. ${esc(STAGES[i])}</td><td>${who}</td>${k===0?`<td class="ac" rowspan="${n}"><button class="sm" data-a="goto" data-k="${x.b.id}">Chi tiết</button></td>`:""}</tr>`}).join("")).join(""),LEG);
+      return `<tr class="${rc(x.dl)}${k===0?" first":""}">${k===0?`<td rowspan="${n}"><b>${esc(x.b.title)}</b></td><td rowspan="${n}">${esc(x.b.buyer||"")}</td><td rowspan="${n}">${fmt(x.due)}</td><td rowspan="${n}"><span class="pill ${urg(x.dl)}">${dlTxt(x.dl)}</span></td>`:""}<td>${i+1}. ${esc(STAGES[i])}</td><td>${who}</td>${k===0?`<td class="ac" rowspan="${n}"><button class="sm" data-a="goto" data-k="${x.b.id}">Chi tiết</button></td>`:""}</tr>`}).join("")).join(""),LEG);
     const wt=bids.filter(b=>waiting(b.id)).map(b=>({b,l:lastMsg(b.id)})).sort((a,c)=>a.l.created_at.localeCompare(c.l.created_at));
-    if(wt.length)h+=tbl(`Hỏi đáp chờ bạn trả lời (${wt.length})`,["Gói thầu","Bên mời thầu","Người hỏi","Lúc","Tin nhắn cuối",""],wt.map(({b,l})=>`<tr><td><b>${esc(b.title)}</b></td><td>${esc(b.buyer||"")}</td><td>${esc(nm(l.user_id))}</td><td>${tm(l.created_at)}</td><td>${esc(l.body.length>80?l.body.slice(0,80)+"…":l.body)}</td><td class="ac"><button class="sm p" data-a="goto" data-k="${b.id}">Trả lời</button></td></tr>`).join(""));
+    if(wt.length)h+=tbl(`Hỏi đáp chờ bạn trả lời (${wt.length})`,["Gói thầu","Bên mời thầu","Người hỏi","Lúc","Tin nhắn cuối",""],wt.map(({b,l})=>`<tr><td><b>${esc(b.title)}</b></td><td>${esc(b.buyer||"")}</td><td>${esc(nm(l.user_id))}</td><td>${tm(l.created_at)}</td><td>${esc(l.body.length>80?l.body.slice(0,80)+"…":l.body)}</td><td class="ac"><button class="sm p" data-a="gochat" data-k="${b.id}">Trả lời</button></td></tr>`).join(""));
   }
-  const sp=bids.filter(b=>b.result!=="lost"&&!isMgr&&(b.sup||[]).includes(me));
-  if(sp.length)h+=tbl(`Dự án bạn hỗ trợ (${sp.length})`,["Gói thầu","Bên mời thầu","Hạn nộp","Tình trạng","Khâu đang làm",""],sp.map(b=>{
-    const dl=!b.result&&b.deadline?left(b.deadline):null,c=[...Array(b.result==="won"?STAGES.length:WIN).keys()].find(i=>!(reports[b.id+"_"+i]||{}).ok);
-    return `<tr class="${rc(dl)}"><td><b>${esc(b.title)}</b></td><td>${esc(b.buyer||"")}</td><td>${dl!==null?fmt(b.deadline):"–"}</td><td>${dl!==null?`<span class="pill ${urg(dl)}">${dlTxt(dl)}</span>`:"–"}</td><td>${c===undefined?(b.result==="won"?"Hoàn tất":"Chờ xác nhận kết quả"):(c+1)+". "+esc(STAGES[c])}</td><td class="ac"><button class="sm" data-a="goto" data-k="${b.id}">Chi tiết</button></td></tr>`}).join(""),LEG);
   return h;
 }
-let focusNt=null;
+let focusNt=null,chatBid=null;
+function chatView(){
+  const my=bids.filter(involved);
+  if(!my.length)return `<p class="msg">Bạn chưa tham gia dự án nào để trao đổi.</p>`;
+  if(!my.some(b=>b.id===chatBid))chatBid=my[0].id;
+  const b=my.find(x=>x.id===chatBid);
+  return `<section class="card"><div class="row" style="margin-bottom:6px">${my.map(x=>`<button class="sm ${x.id===chatBid?"on":""}" data-a="chatsel" data-k="${x.id}">${esc(x.title)}${isMgr&&waiting(x.id)?" ●":""}</button>`).join("")}</div><div class="sub">${esc(b.buyer||"")}${b.buyer?" · ":""}Hạn nộp hồ sơ: ${fmt(b.deadline)||"chưa đặt"}</div>${chatBox(b,b.result==="won"?STAGES.length:WIN)}</section>`;
+}
 function chatTail(){app.querySelectorAll(".chat").forEach(c=>{c.scrollTop=c.scrollHeight});if(focusNt){const el=app.querySelector(`input[data-nt="${focusNt}"]`);if(el)el.focus();focusNt=null}}
 const tm=t=>{const d=new Date(t),p=x=>String(x).padStart(2,"0");return `${p(d.getDate())}/${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}`};
 const lastMsg=id=>{let l=null;notes.forEach(x=>{if(x.bid_id===id&&(!l||x.created_at>l.created_at))l=x});return l};
 const waiting=id=>{const l=lastMsg(id);return !!l&&!(members[l.user_id]&&members[l.user_id].role==="manager")};
-const involved=b=>isMgr||(b.sup||[]).includes(me)||Object.values(b.assign||{}).some(a=>a.includes(me));
+const involved=b=>isMgr||[b.assign,b.help].some(m=>Object.values(m||{}).some(a=>a.includes(me)));
 const chatBox=(b,vis)=>{
   if(!involved(b))return "";
   const ms=notes.filter(x=>x.bid_id===b.id);
@@ -229,19 +240,20 @@ function boardView(r){
   return bids.map(b=>{
     const vis=b.result==="won"?STAGES.length:WIN,idx=[...Array(vis).keys()];
     const rep=idx.map(i=>reports[b.id+"_"+i]),dn=rep.map(x=>!!(x&&x.ok)),n=dn.filter(Boolean).length,cur=dn.findIndex(x=>!x),dl=b.deadline?left(b.deadline):null;
+    const ud=b.result==="won"?idx.filter(i=>i>=WIN&&!dn[i]&&(b.stage_due||{})[i]).map(i=>({i,d:left(b.stage_due[i])})).sort((a,c)=>a.d-c.d)[0]:null,cd=(!b.result&&n<WIN)?dl:(ud?ud.d:null);
     let pill=`<span class="pill mu">Chưa có hạn</span>`;
     if(b.result==="lost")pill=`<span class="pill mu">Không trúng thầu</span>`;
-    else if(b.result==="won")pill=n===vis?`<span class="pill ok">Hoàn tất</span>`:`<span class="pill ok">Trúng thầu</span>`;
+    else if(b.result==="won")pill=n===vis?`<span class="pill ok">Hoàn tất</span>`:ud?`<span class="pill ${urg(ud.d)}">Khâu ${ud.i+1}: ${dlTxt(ud.d)}</span>`:`<span class="pill ok">Trúng thầu</span>`;
     else if(n===WIN)pill=`<span class="pill wn">Chờ xác nhận kết quả</span>`;
     else if(dl!==null)pill=dl<0?`<span class="pill ov">Quá hạn ${-dl} ngày</span>`:dl===0?`<span class="pill nr">Hết hạn hôm nay</span>`:`<span class="pill ${dl<=NEAR?"nr":"mu"}">Còn ${dl} ngày</span>`;
     const asg=i=>(b.assign&&b.assign["s"+i])||[],pw=i=>i===WIN?" pw":"";
-    const th=idx.map(i=>`<th class="${dn[i]?"ok":rep[i]?"pd":i===cur?"cur":""}${pw(i)}">${i+1}. ${esc(STAGES[i])}</th>`).join("");
-    const who=idx.map(i=>{const x=rep[i],as=asg(i);return `<td class="${pw(i)}">${x?`<b>${esc(nm(x.by))}</b>`:as.length?`<span class="who">${as.map(a=>esc(nm(a))).join(", ")}</span>`:`<span class="who">Chưa gán</span>`}</td>`}).join("");
+    const th=idx.map(i=>`<th class="${dn[i]?"ok":rep[i]?"pd":i===cur?"cur":""}${pw(i)}">${i+1}. ${esc(STAGES[i])}${i>=WIN&&(b.stage_due||{})[i]?`<br><span class="pill ${dn[i]?"mu":urg(left(b.stage_due[i]))}" style="font-size:11px">Hạn ${fmt(b.stage_due[i])}</span>`:""}</th>`).join("");
+    const who=idx.map(i=>{const x=rep[i],as=asg(i),hp=(b.help&&b.help["s"+i])||[];return `<td class="${pw(i)}">${x?`<b>${esc(nm(x.by))}</b>`:as.length?`<span class="who">${as.map(a=>esc(nm(a))).join(", ")}</span>`:`<span class="who">Chưa gán</span>`}${hp.length?`<div class="hl">Hỗ trợ: ${hp.map(a=>esc(nm(a))).join(", ")}</div>`:""}</td>`}).join("");
     const dt=idx.map(i=>{
       const x=rep[i],k=b.id+"_"+i,mine=asg(i).includes(me);let c;
       if(x&&x.ok)c=`<span class="pill ok">${fmt(x.date)}</span>${isMgr?`<br><button class="lk" data-a="undo" data-k="${k}">hoàn tác</button>`:""}`;
       else if(x)c=`<span class="pill wn">${fmt(x.date)} · Chờ duyệt</span>${isMgr?`<div class="ap"><button class="sm p" data-a="approve" data-k="${k}">Duyệt</button><button class="sm" data-a="reject" data-k="${k}">Trả lại</button></div>`:x.by===me?`<br><button class="lk" data-a="undo" data-k="${k}">hoàn tác</button>`:""}`;
-      else if(isMgr||mine)c=`<input type="date" value="${today()}" data-d="${k}"><button class="sm p" data-a="done" data-k="${k}">Báo xong</button>`;
+      else if(isMgr||mine)c=`<input type="date" value="${today()}"${isMgr?"":` max="${today()}"`} data-d="${k}"><button class="sm p" data-a="done" data-k="${k}">Báo xong</button>`;
       else c=`<span class="who">–</span>`;
       return `<td class="${!x&&mine?"mine":""}${pw(i)}">${c}</td>`}).join("");
     const rail=idx.map(i=>`${i?`<i class="${dn[i-1]?"d":""}"></i>`:""}<b class="${dn[i]?"d":rep[i]?"p":i===cur?"c":""}" title="${esc(STAGES[i])}"></b>`).join("");
@@ -249,22 +261,22 @@ function boardView(r){
     const st=cur>=0?(rep[cur]?"Khâu "+(cur+1)+": "+esc(STAGES[cur])+" đang chờ quản lý duyệt":"Đang ở khâu "+(cur+1)+": "+esc(STAGES[cur])):b.result==="lost"?"Đã kết thúc: không trúng thầu":b.result==="won"?"Đã xong tất cả các khâu":"Đã xong hồ sơ dự thầu, chờ quản lý xác nhận kết quả";
     const res=isMgr&&!b.result&&n===WIN?`<button class="sm p" data-a="won" data-k="${b.id}">Xác nhận trúng thầu</button><button class="sm" data-a="lost" data-k="${b.id}">Không trúng thầu</button>`:"";
     const mg=isMgr?`<button class="sm" data-a="edit" data-k="${b.id}">Sửa</button>${b.result?`<button class="sm" data-a="reopen" data-k="${b.id}">Hủy xác nhận kết quả</button>`:""}<button class="sm dg" data-a="del" data-k="${b.id}">${armed===b.id?"Bấm lần nữa để xóa":"Xóa"}</button>`:"";
-    return `<section class="card${!b.result&&n<WIN&&dl!==null&&dl<=NEAR?(dl<0?" urg":" nr"):""}" id="b-${b.id}"><div class="top"><div><h2>${esc(b.title)}</h2><div class="sub">${esc(b.buyer||"")}${b.buyer?" · ":""}Hạn nộp hồ sơ: ${fmt(b.deadline)||"chưa đặt"}${(b.sup||[]).length?" · Hỗ trợ: "+b.sup.map(u=>esc(nm(u))).join(", "):""}</div></div><div class="hr">${pill}${mg}</div></div>
+    return `<section class="card${cd!==null&&cd<=NEAR?(cd<0?" urg":" nr"):""}" id="b-${b.id}"><div class="top"><div><h2>${esc(b.title)}</h2><div class="sub">${esc(b.buyer||"")}${b.buyer?" · ":""}Hạn nộp hồ sơ: ${fmt(b.deadline)||"chưa đặt"}</div></div><div class="hr">${pill}${mg}</div></div>
     <div class="rail">${rail}</div>
-    <div class="now"><span>${st} (${n}/${vis})</span>${todo?`<span class="pill wn">${todo} việc của bạn</span>`:""}${isMgr&&waiting(b.id)?`<span class="pill wn">Chờ bạn trả lời</span>`:""}${!isMgr&&(b.sup||[]).includes(me)?`<span class="pill mu">Bạn hỗ trợ</span>`:""}${res}<button class="sm" style="margin-left:auto" data-a="tog" data-k="${b.id}" aria-expanded="${op}">${op?"Thu gọn":"Chi tiết"}</button></div>
+    <div class="now"><span>${st} (${n}/${vis})</span>${todo?`<span class="pill wn">${todo} việc của bạn</span>`:""}${isMgr&&waiting(b.id)?`<span class="pill wn">Chờ bạn trả lời</span>`:""}${!isMgr&&Object.values(b.help||{}).some(a=>a.includes(me))&&!Object.values(b.assign||{}).some(a=>a.includes(me))?`<span class="pill mu">Bạn hỗ trợ</span>`:""}${res}<button class="sm" style="margin-left:auto" data-a="tog" data-k="${b.id}" aria-expanded="${op}">${op?"Thu gọn":"Chi tiết"}</button></div>
     ${op?`<div class="tw"><table class="tb" style="min-width:${vis*108}px"><tr>${th}</tr><tr>${who}</tr><tr>${dt}</tr></table></div>${chatBox(b,vis)}`:""}</section>`;
   }).join("");
 }
 
 function formView(){
-  const ex=Object.entries(members).filter(([,m])=>m.role==="executor"||m.role==="manager");
+  const ex=Object.entries(members).filter(([,m])=>m.role==="executor"||m.role==="manager"),hp=Object.entries(members).filter(([,m])=>m.role==="executor");
   return `<section class="card"><h2>${form.id?"Sửa dự án thầu":"Dự án thầu mới"}</h2><div class="row" style="margin-top:12px">
   <label>Tên gói thầu<input type="text" data-f="title" value="${esc(form.title)}" placeholder="VD: Mua sắm máy siêu âm cho bệnh viện A"></label>
   <label>Bên mời thầu<input type="text" data-f="buyer" value="${esc(form.buyer)}"></label>
   <label>Ngày hết hạn hồ sơ<input type="date" data-f="deadline" value="${esc(form.deadline)}"></label></div>
-  <p class="sub">Gán người thực hiện cho từng khâu (chọn được nhiều người).${ex.length?"":" Chưa có người thực hiện nào: thêm trong mục Nhân sự."}</p>
-  ${STAGES.map((s,i)=>`${i===WIN?'<p class="sub" style="margin-top:14px">Sau khi quản lý xác nhận trúng thầu:</p>':""}<div class="stg">${i+1}. ${esc(s)}</div><div class="chips">${ex.map(([id,m])=>`<label class="chip"><input type="checkbox" data-s="s${i}" data-u="${esc(id)}" ${(form.assign["s"+i]||[]).includes(id)?"checked":""}>${esc(nm(id))}${m.role==="manager"?" (Quản lý)":""}</label>`).join("")||'<span class="who">–</span>'}</div>`).join("")}
-  <div class="stg">Người hỗ trợ dự án (xem, trao đổi, không báo hoàn thành)</div><div class="chips">${Object.entries(members).filter(([,m])=>m.role==="executor").map(([id])=>`<label class="chip"><input type="checkbox" data-sp="1" data-u="${esc(id)}" ${(form.sup||[]).includes(id)?"checked":""}>${esc(nm(id))}</label>`).join("")||'<span class="who">–</span>'}</div>
+  <p class="sub">Gán người cho từng khâu: người bấm đầu tiên là Người thực hiện (xanh), những người bấm sau là Người hỗ trợ (vàng, không bắt buộc). Khâu từ 8 trở đi có ô Hạn riêng do quản lý đặt.${ex.length?"":" Chưa có người thực hiện nào: thêm trong mục Nhân sự."}</p>
+  ${STAGES.map((s,i)=>`${i===WIN?'<p class="sub" style="margin-top:14px">Sau khi quản lý xác nhận trúng thầu:</p>':""}<div class="stg">${i+1}. ${esc(s)}${i>=WIN?` <span class="who" style="font-weight:400">· Hạn khâu này <input type="date" data-d2="${i}" value="${esc((form.due||{})[i]||"")}"></span>`:""}</div><div class="chips">${ex.map(([id,m])=>{const pos=(form.assign["s"+i]||[]).indexOf(id);return `<label class="chip${pos===0?" pr":pos>0?" su":""}"><input type="checkbox" data-s="s${i}" data-u="${esc(id)}" ${pos>=0?"checked":""}>${esc(nm(id))}${m.role==="manager"?" (Quản lý)":""}${pos===0?" · Thực hiện":pos>0?" · Hỗ trợ":""}</label>`}).join("")||'<span class="who">–</span>'}</div>`).join("")}
+  
   <div class="row"><button class="p" data-a="save">${form.id?"Lưu thay đổi":"Tạo dự án"}</button><button data-a="cancel">Hủy</button></div></section>`;
 }
 
@@ -278,24 +290,32 @@ app.addEventListener("click",async e=>{
   const a=t.dataset.a,k=t.dataset.k;note="";
   try{
     if(a==="tog"){open.has(k)?open.delete(k):open.add(k);render(true);return}
+    if(a==="chatsel"){chatBid=k;render(true);return}
     if(a==="mode"){mode=mode==="in"?"up":"in";render(true);return}
     if(a==="auth"){
       const em=app.querySelector("#em").value.trim(),pw=app.querySelector("#pw").value;
-      if(mode==="in"){let e2=em;if(!em.includes("@")){e2=chk(await sb.rpc("login_email",{p:em})).data;if(!e2)throw new Error("Không tìm thấy tên này, hoặc có nhiều người trùng tên. Hãy đăng nhập bằng email.")}chk(await sb.auth.signInWithPassword({email:e2,password:pw}))}
-      else{if(!(app.querySelector("#fn").value||"").trim())throw new Error("Hãy nhập họ tên (dùng để đăng nhập bằng tên).");const r=chk(await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:(app.querySelector("#fn").value||"").trim()}}}));if(!r.data.session){note="Đã gửi email xác nhận. Hãy bấm liên kết trong email rồi đăng nhập.";mode="in"}}
+      if(mode==="in"){
+      const nmv=(app.querySelector("#fn").value||"").trim();let e2=em;
+      if(!em&&!nmv)throw new Error("Hãy nhập tên hoặc email.");
+      if(nmv){const q=chk(await sb.rpc("login_email",{p:nmv})).data;
+        if(!em){if(!q)throw new Error("Không tìm thấy tên này, hoặc có nhiều người trùng tên. Hãy nhập thêm email.");e2=q}
+        else if(q&&q.toLowerCase()!==em.toLowerCase())throw new Error("Tên và email không khớp.")}
+      chk(await sb.auth.signInWithPassword({email:e2,password:pw}))}
+      else{if(!(app.querySelector("#fn").value||"").trim())throw new Error("Hãy nhập tên (dùng để đăng nhập bằng tên).");if(!em)throw new Error("Hãy nhập email.");const r=chk(await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:(app.querySelector("#fn").value||"").trim()}}}));if(!r.data.session){note="Đã gửi email xác nhận. Hãy bấm liên kết trong email rồi đăng nhập.";mode="in"}}
     }
     else if(a==="out")await sb.auth.signOut();
     else if(a==="tab"){tab=k;if(k==="new"&&!form)form=blank();if(k!=="new"&&form&&form.id)form=null}
     else if(a==="done"){const d=app.querySelector(`input[data-d="${k}"]`).value||today(),j=k.lastIndexOf("_");chk(await sb.from("reports").insert({bid_id:k.slice(0,j),stage:+k.slice(j+1),report_date:d,user_id:me,...ap()}));await loadAll()}
     else if(a==="approve"){const j=k.lastIndexOf("_");chk(await sb.from("reports").update({approved_at:new Date().toISOString(),approved_by:me}).eq("bid_id",k.slice(0,j)).eq("stage",+k.slice(j+1)));await loadAll()}
     else if(a==="undo"||a==="reject"){const j=k.lastIndexOf("_");chk(await sb.from("reports").delete().eq("bid_id",k.slice(0,j)).eq("stage",+k.slice(j+1)));await loadAll()}
-    else if(a==="edit"){const b=bids.find(x=>x.id===k);form={id:k,title:b.title,buyer:b.buyer||"",deadline:b.deadline||"",assign:JSON.parse(JSON.stringify(b.assign||{})),sup:[...(b.sup||[])]};tab="new"}
+    else if(a==="edit"){const b=bids.find(x=>x.id===k);form={id:k,title:b.title,buyer:b.buyer||"",deadline:b.deadline||"",assign:(()=>{const o={};for(let i=0;i<STAGES.length;i++){const a=[...((b.assign||{})["s"+i]||[]),...((b.help||{})["s"+i]||[])];if(a.length)o["s"+i]=a}return o})(),due:{...(b.stage_due||{})}};tab="new"}
     else if(a==="del"){if(armed!==k){armed=k;render(true);return}armed="";chk(await sb.from("bids").delete().eq("id",k));await loadAll()}
     else if(a==="won"||a==="lost"){chk(await sb.from("bids").update({result:a,result_date:today()}).eq("id",k));await loadAll()}
     else if(a==="reopen"){chk(await sb.from("bids").update({result:null,result_date:null}).eq("id",k));await loadAll()}
     else if(a==="tlink"){chk(await sb.rpc("create_telegram_code"));await loadAll();watchLink()}
     else if(a==="tunlink"){chk(await sb.rpc("unlink_telegram"));await loadAll()}
     else if(a==="quick"){const j=k.lastIndexOf("_");chk(await sb.from("reports").insert({bid_id:k.slice(0,j),stage:+k.slice(j+1),report_date:today(),user_id:me,...ap()}));await loadAll()}
+    else if(a==="gochat"){tab="chat";chatBid=k}
     else if(a==="goto"){tab="board";open.add(k);setTimeout(()=>{const el=document.getElementById("b-"+k);if(el)el.scrollIntoView({behavior:"smooth"})},50)}
     else if(a==="addnote"){
       const el=app.querySelector(`input[data-nt="${k}"]`),sv=app.querySelector(`select[data-ns="${k}"]`),body=el.value.trim();
@@ -312,13 +332,12 @@ app.addEventListener("click",async e=>{
     else if(a==="cancel"){form=null;tab="board"}
     else if(a==="save"){
       if(!form.title.trim()||!form.deadline){note="Hãy nhập tên gói thầu và ngày hết hạn hồ sơ.";render(true);return}
-      const d={title:form.title.trim(),buyer:form.buyer.trim(),deadline:form.deadline};let id=form.id;
+      const d={title:form.title.trim(),buyer:form.buyer.trim(),deadline:form.deadline,stage_due:Object.fromEntries(Object.entries(form.due||{}).filter(([,v])=>v))};let id=form.id;
       if(id)chk(await sb.from("bids").update(d).eq("id",id));
       else id=chk(await sb.from("bids").insert({...d,created_by:me}).select("id").single()).data.id;
       chk(await sb.from("assignments").delete().eq("bid_id",id));
-      const rows=[];Object.entries(form.assign).forEach(([s,us])=>us.forEach(u=>rows.push({bid_id:id,stage:+s.slice(1),user_id:u})));
+      const rows=[];Object.entries(form.assign).forEach(([s,us])=>us.forEach((u,k)=>rows.push({bid_id:id,stage:+s.slice(1),user_id:u,kind:k===0?"executor":"support"})));
       if(rows.length)chk(await sb.from("assignments").insert(rows));
-      chk(await sb.from("bid_supporters").delete().eq("bid_id",id));if(form.sup.length)chk(await sb.from("bid_supporters").insert(form.sup.map(u=>({bid_id:id,user_id:u}))));
       form=null;tab="board";await loadAll();
     }
   }catch(x){note=(a==="auth"?"":"Không lưu được: ")+(MSG[x.message]||x.message||x)}
@@ -326,12 +345,12 @@ app.addEventListener("click",async e=>{
 });
 app.addEventListener("change",async e=>{
   const t=e.target;
-  if(t.dataset.s){const s=form.assign[t.dataset.s]||[];form.assign[t.dataset.s]=t.checked?[...new Set([...s,t.dataset.u])]:s.filter(x=>x!==t.dataset.u)}
-  else if(t.dataset.sp){form.sup=t.checked?[...new Set([...form.sup,t.dataset.u])]:form.sup.filter(x=>x!==t.dataset.u)}
+  if(t.dataset.s){const s=form.assign[t.dataset.s]||[];form.assign[t.dataset.s]=t.checked?[...new Set([...s,t.dataset.u])]:s.filter(x=>x!==t.dataset.u);render(true)}
+  
   else if(t.dataset.a==="role"){try{chk(await sb.from("profiles").update({role:t.value}).eq("id",t.dataset.k));await loadAll()}catch(x){note="Không lưu được: "+(x.message||x);render(true)}}
 });
-app.addEventListener("input",e=>{const t=e.target;if(t.dataset.f)form[t.dataset.f]=t.value});
+app.addEventListener("input",e=>{const t=e.target;if(t.dataset.f)form[t.dataset.f]=t.value;else if(t.dataset.d2){form.due=form.due||{};form.due[t.dataset.d2]=t.value}});
 app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.nt){const b=app.querySelector(`button[data-a="addnote"][data-k="${e.target.dataset.nt}"]`);if(b)b.click();return}
-  if(e.key==="Enter"&&(e.target.id==="pw"||e.target.id==="em")){const b=app.querySelector('button[data-a="auth"]');if(b)b.click()}});
+  if(e.key==="Enter"&&["pw","em","fn"].includes(e.target.id)){const b=app.querySelector('button[data-a="auth"]');if(b)b.click()}});
 init();
 </script></body></html>
