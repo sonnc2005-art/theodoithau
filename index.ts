@@ -2,7 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 const env = (k: string) => Deno.env.get(k) ?? "";
 const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
-const STAGES = ["Tiếp nhận mời thầu, tải HSMT", "Phân tích HSMT, phân công", "Hồ sơ kỹ thuật (catalog, giấy phép lưu hành, ủy quyền hãng)", "Hồ sơ năng lực, tài chính, bảo lãnh dự thầu", "Lập giá dự thầu", "Soát xét và nộp thầu qua mạng", "Mở thầu, làm rõ, kết quả", "Làm hợp đồng", "Bàn giao, nghiệm thu", "Thanh toán"];
+const STAGES = ["Lập hồ sơ thầu", "Hồ sơ pháp lý (giấy phép lưu hành, ủy quyền hãng...)", "Hồ sơ kỹ thuật (đáp ứng kỹ thuật)", "Năng lực tài chính - Giá thành", "Soát xét hồ sơ", "Nộp hồ sơ thầu qua mạng", "Mở thầu, làm rõ, kết quả", "Làm hợp đồng", "Bàn giao, nghiệm thu", "Thanh toán"];
 const THRESH = Number(env("REMIND_DAYS") || 3); // nhắc khi còn ≤ số ngày này hoặc đã quá hạn
 const today = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); // giờ Việt Nam
 const left = (d: string) => Math.round((Date.parse(d) - Date.parse(today())) / 864e5);
@@ -55,6 +55,7 @@ Deno.serve(async (req) => {
     const icon = dl < 0 ? "⚫" : "🔴";
     const parts: string[] = [];
     for (let i = 0; i < 7; i++) {
+      if (bid.kind === "repair" && i === 1) continue; // thầu sửa chữa: khâu pháp lý không áp dụng
       if (done.has(`${bid.id}_${i}`)) continue;
       if (pend.has(`${bid.id}_${i}`)) { parts.push(`${i + 1}. ${STAGES[i]} [chờ quản lý duyệt]`); continue; }
       const us = a.data!.filter((x: any) => x.bid_id === bid.id && x.stage === i && x.kind !== "support").map((x: any) => x.user_id as string);
